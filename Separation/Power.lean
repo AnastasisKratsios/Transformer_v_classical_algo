@@ -196,7 +196,7 @@ private theorem degree_cost {D : ℕ} (hd : 1 ≤ D) (hD : D ≤ 2 * (3 * B ^ 2)
 /-- A uniform gate estimate after restricting the original interval to [0,a]. -/
 theorem restricted_bound (hB : 2 ≤ B) (n : ℕ) (a b : ℝ) (ha : 0 ≤ a) (ha' : a < 1)
     (hab : a ≤ b) (g : Set.Icc (0:ℝ) b → ℝ) (hc : Computes Subtype.val B s g)
-    (hrel : ∀ p : Set.Icc (0:ℝ) b, p.val ≤ a → |g p / (1 - p.val) ^ n - 1| ≤ 1/20) :
+    (hrel : ∀ p : Set.Icc (0:ℝ) b, p.val ≤ a → |g p / (1 - p.val) ^ n - 1| ≤ 1/2) :
     n * a ≤ 3840 * (3 * (B:ℝ)^2)^(4*s) := by
   let φ : Set.Icc (0:ℝ) 1 → Set.Icc (0:ℝ) b := fun t =>
     ⟨a * t.val, mul_nonneg ha t.property.1, (mul_le_of_le_one_right ha t.property.2).trans hab⟩
@@ -224,7 +224,7 @@ private theorem log_base_pos (hB : 2 ≤ B) : 0 < log (3 * (B:ℝ)^2) := by
 /-- Fixed relative tolerance on the shrinking rare-failure interval. -/
 theorem rare_lower (hB : 2 ≤ B) (n : ℕ) (hn : 2 ≤ n)
     (g : Set.Icc (0:ℝ) (1 / (4 * √(n:ℝ))) → ℝ) (hc : Computes Subtype.val B s g)
-    (hrel : ∀ p, |g p / (1 - p.val) ^ n - 1| ≤ 1/20) :
+    (hrel : ∀ p, |g p / (1 - p.val) ^ n - 1| ≤ 1/2) :
     (log n - 2 * log 15360) / (8 * log (3 * (B:ℝ)^2)) ≤ (s:ℝ) := by
   have hn' : (2:ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0:ℝ) < n := by linarith
@@ -245,7 +245,7 @@ theorem rare_lower (hB : 2 ≤ B) (n : ℕ) (hn : 2 ≤ n)
 /-- Fixed relative tolerance on [0,1/2]. -/
 theorem fixed_lower (hB : 2 ≤ B) (n : ℕ) (hn : 2 ≤ n)
     (g : Set.Icc (0:ℝ) (1/2) → ℝ) (hc : Computes Subtype.val B s g)
-    (hrel : ∀ p, |g p / (1 - p.val) ^ n - 1| ≤ 1/20) :
+    (hrel : ∀ p, |g p / (1 - p.val) ^ n - 1| ≤ 1/2) :
     (log n - log 7680) / (4 * log (3 * (B:ℝ)^2)) ≤ (s:ℝ) := by
   have hn0 : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have h := restricted_bound hB n (1/2) _ (by norm_num) (by norm_num) le_rfl g hc
@@ -266,7 +266,7 @@ theorem absolute_lower (hB : 2 ≤ B) (n : ℕ) (hn : 400 ≤ n)
     rw [div_lt_iff₀ (by positivity)]
     linarith [log_le_sub_one_of_pos hn0]
   have h := restricted_bound hB n _ _ (by positivity) ha ha.le g hc
-    (fun p hp => absolute_to_relative hn p.val (g p) p.property.1 hp (habs p))
+    (fun p hp => (absolute_to_relative hn p.val (g p) p.property.1 hp (habs p)).trans (by norm_num))
   have he : n * (log n / (4 * n)) = log n / 4 := by field_simp
   rw [he] at h
   have hl := log_cost (s := s) hB hl0 (show (0:ℝ) < 15360 by norm_num) (by linarith only [h])

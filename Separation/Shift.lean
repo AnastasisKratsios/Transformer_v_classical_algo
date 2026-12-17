@@ -814,21 +814,17 @@ end MixedDifferences
 /-- A program whose output and first partial derivatives recover the indicated
 exponentials must have at least as many calls as recovered exponents. We select
 an open set of regular points first, then a direction, then a scalar parameter. -/
-theorem program_lower {δ ι κ : Type} [DecidableEq δ] [Fintype δ] [Fintype ι] [Fintype κ]
+theorem program_lower_open {δ ι κ : Type} [DecidableEq δ] [Fintype δ] [Fintype ι] [Fintype κ]
     {m : ℕ} {C : Set ℝ} {g : Fin m → (δ → ℝ) → ℝ} {out : κ → (δ → ℝ) → ℝ}
     (hC : C.Countable) (hp : Program C g) (ho : ∀ k, Elementary C (Set.range g) (out k))
-    (F : κ → (δ → ℝ) → ℝ) (he : ∀ k z, (∀ i, |z i| ≤ 1) → out k z = F k z)
+    (F : κ → (δ → ℝ) → ℝ) (U : Set (δ → ℝ)) (hU : IsOpen U)
+    (hne : U.Nonempty) (hu : ∀ z ∈ U, ∀ i, |z i| < 1/2)
+    (he : ∀ k z, z ∈ U → out k z = F k z)
     (Q : (δ → ℝ) → ι → ℝ) (hd : Dense {z | Function.Injective (exponentSum (Q z))})
     (hscale : ∀ z (t : ℝ) i, Q (fun j => z j * t) i = Q z i * t^2)
     (recover : ∀ z, (∀ j, |z j| < 1/2) → ∀ L : Subfield ℝ, (∀ j, z j ∈ L) →
       (∀ k, F k z ∈ L) → (∀ k j, deriv (fun t => F k (vary z j t)) (z j) ∈ L) →
       ∀ i, exp (Q z i) ∈ L) : Fintype.card ι ≤ m := by
-  let U : Set (δ → ℝ) := {z | ∀ j, |z j| < 1/2}
-  have hU : IsOpen U := by
-    unfold U
-    rw [Set.setOf_forall]
-    exact isOpen_iInter_of_finite fun j => isOpen_lt (continuous_apply j).abs continuous_const
-  have hne : U.Nonempty := ⟨fun _ => 0, fun j => by norm_num⟩
   obtain ⟨V,hvu,hV,hvn,hreg⟩ := hp.regular_outputs ho U hU hne
   obtain ⟨w,hw,hinj⟩ := hd.inter_open_nonempty V hV hvn
   obtain ⟨R,hcount,hR⟩ := countable_coefficients (hC.union (Set.countable_range w))
@@ -848,7 +844,7 @@ theorem program_lower {δ ι κ : Type} [DecidableEq δ] [Fintype δ] [Fintype �
   have hgood (k : κ) : RegularAt C g (F k) z := by
     apply (hreg z hz k).congr
     exact Filter.eventually_of_mem (hV.mem_nhds hz) fun y hy =>
-      he k y fun i => (hvu hy i).le.trans (by norm_num)
+      he k y (hvu hy)
   have hmem (k : κ) : F k z ∈ L := ((hgood k).2 L hL).1
   have hder (k : κ) (j : δ) : deriv (fun t => F k (vary z j t)) (z j) ∈ L := by
     obtain ⟨d,hmd,hd'⟩ := ((hgood k).2 L hL).2 j
@@ -856,7 +852,26 @@ theorem program_lower {δ ι κ : Type} [DecidableEq δ] [Fintype δ] [Fintype �
   apply call_bound R t values (Q w) ht
   intro i
   rw [← hscale]
-  exact recover z (hvu hz) L hL.input hmem hder i
+  exact recover z (hu z (hvu hz)) L hL.input hmem hder i
+
+theorem program_lower {δ ι κ : Type} [DecidableEq δ] [Fintype δ] [Fintype ι] [Fintype κ]
+    {m : ℕ} {C : Set ℝ} {g : Fin m → (δ → ℝ) → ℝ} {out : κ → (δ → ℝ) → ℝ}
+    (hC : C.Countable) (hp : Program C g) (ho : ∀ k, Elementary C (Set.range g) (out k))
+    (F : κ → (δ → ℝ) → ℝ) (he : ∀ k z, (∀ i, |z i| ≤ 1) → out k z = F k z)
+    (Q : (δ → ℝ) → ι → ℝ) (hd : Dense {z | Function.Injective (exponentSum (Q z))})
+    (hscale : ∀ z (t : ℝ) i, Q (fun j => z j * t) i = Q z i * t^2)
+    (recover : ∀ z, (∀ j, |z j| < 1/2) → ∀ L : Subfield ℝ, (∀ j, z j ∈ L) →
+      (∀ k, F k z ∈ L) → (∀ k j, deriv (fun t => F k (vary z j t)) (z j) ∈ L) →
+      ∀ i, exp (Q z i) ∈ L) : Fintype.card ι ≤ m := by
+  let U : Set (δ → ℝ) := {z | ∀ j, |z j| < 1/2}
+  have hU : IsOpen U := by
+    unfold U
+    rw [Set.setOf_forall]
+    exact isOpen_iInter_of_finite fun j => isOpen_lt (continuous_apply j).abs continuous_const
+  have hne : U.Nonempty := ⟨fun _ => 0, fun j => by norm_num⟩
+  exact program_lower_open hC hp ho F U hU hne (fun _ hz => hz)
+    (fun k z hz => he k z fun i => (hz i).le.trans (by norm_num)) Q hd hscale recover
+
 
 
 section Admissibility

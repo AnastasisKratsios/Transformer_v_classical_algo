@@ -36,10 +36,10 @@ theorem power_growth (B : ℕ) (hB : 2 ≤ B) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ s : ℕ,
       (∀ g : Set.Icc (0:ℝ) (1/(4*√(n:ℝ))) → ℝ,
         Power.Computes Subtype.val B s g →
-        (∀ p, |g p / (1 - p.val)^n - 1| ≤ 1/20) → c * log n ≤ s) ∧
+        (∀ p, |g p / (1 - p.val)^n - 1| ≤ 1/2) → c * log n ≤ s) ∧
       (∀ g : Set.Icc (0:ℝ) (1/2) → ℝ,
         Power.Computes Subtype.val B s g →
-        (∀ p, |g p / (1 - p.val)^n - 1| ≤ 1/20) → c * log n ≤ s) ∧
+        (∀ p, |g p / (1 - p.val)^n - 1| ≤ 1/2) → c * log n ≤ s) ∧
       (∀ g : Set.Icc (0:ℝ) 1 → ℝ,
         Power.Computes Subtype.val B s g →
         (∀ p, |g p - (1 - p.val)^n| ≤ 1/n) → c * log (log n) ≤ s) := by

@@ -372,11 +372,11 @@ private theorem path_space (hB : 2 ≤ B) (hk : k ≤ s) (hc : Circuit t B k S) 
   have hp := Nat.pow_le_pow_right (n:=B) (by omega) hk
   exact Nat.mul_le_mul (Nat.add_le_add_right (Nat.mul_le_mul_left n hp) 1) hp
 
-private theorem path_card (hB : 2 ≤ B) (hD : D = 2 * (3 * B^2)^s) :
-    3^s * ((2*D * B^s + 1) * B^s) < (D+1)*(D+1) := by
-  rw [hD, mul_pow, ← pow_mul, two_mul s, pow_add]
+private theorem path_card {R : ℕ} (hB : 2 ≤ B) (hD : D = 2 * R * (B^2)^s) :
+    R * ((2*D * B^s + 1) * B^s) < (D+1)*(D+1) := by
+  rw [hD, ← pow_mul, two_mul s, pow_add]
   have h : 1 ≤ B^s := Nat.one_le_pow _ _ (by omega)
-  linarith [Nat.zero_le (3^s * B^s), Nat.mul_le_mul_left (3^s * B^s) h]
+  linarith [Nat.zero_le (R * B^s), Nat.mul_le_mul_left (R * B^s) h]
 
 section Restriction
 
@@ -461,8 +461,8 @@ variable {ι : Type} [Fintype ι]
 /-- No regularity of the sets assigned to paths is needed. Even overlapping
 covers are allowed. The dimension of the product of the path spaces is
 bounded by the sum of the pathwise dimension bounds. -/
-theorem graph_basis_paths (hB : 2 ≤ B) (hD : D = 2 * (3 * B^2)^s)
-    (U : ι → Set α) (hcov : ∀ x, ∃ i, x ∈ U i) (hcard : Fintype.card ι ≤ 3^s)
+theorem graph_basis_cover {R : ℕ} (hB : 2 ≤ B) (hD : D = 2 * R * (B^2)^s)
+    (U : ι → Set α) (hcov : ∀ x, ∃ i, x ∈ U i) (hcard : Fintype.card ι ≤ R)
     (hc : ∀ i, ∃ k ≤ s, ∃ S, Circuit (fun x : U i => t x) B k S ∧
       Degree S 1 (fun x : U i => g x))
     (v : Fin (D+1) → α → ℝ) (hv : ∀ i, Degree {t} D (v i)) :
@@ -499,6 +499,26 @@ theorem graph_basis_paths (hB : 2 ≤ B) (hD : D = 2 * (3 * B^2)^s)
   obtain ⟨i,hx⟩ := hcov x
   have e := congrArg (fun y : (j : ι) → W j => (y i : U i → ℝ) ⟨x,hx⟩) he
   simpa [Finset.sum_apply, Submodule.coe_sum, w, f] using e
+
+/-- A global polynomial relation for a circuit on each of at most R sets. -/
+theorem graph_cover {R : ℕ} (hB : 2 ≤ B) (hD : D = 2 * R * (B^2)^s)
+    (U : ι → Set α) (hcov : ∀ x, ∃ i, x ∈ U i) (hcard : Fintype.card ι ≤ R)
+    (hc : ∀ i, ∃ k ≤ s, ∃ S, Circuit (fun x : U i => t x) B k S ∧
+      Degree S 1 (fun x : U i => g x)) :
+    ∃ p : Fin (D+1) → Polynomial ℝ, p ≠ 0 ∧ (∀ j, (p j).natDegree ≤ D) ∧
+      ∀ x : α, ∑ j, (p j).eval (t x) * g x ^ (j:ℕ) = 0 := by
+  obtain ⟨c,hc0,he⟩ := graph_basis_cover hB hD U hcov hcard hc (fun i => t^(i:ℕ))
+    (fun i => ((Degree.wire (Set.mem_singleton t)).pow (i:ℕ)).mono (by omega))
+  exact polynomial_of_coeff hc0 he
+
+theorem graph_basis_paths (hB : 2 ≤ B) (hD : D = 2 * (3 * B^2)^s)
+    (U : ι → Set α) (hcov : ∀ x, ∃ i, x ∈ U i) (hcard : Fintype.card ι ≤ 3^s)
+    (hc : ∀ i, ∃ k ≤ s, ∃ S, Circuit (fun x : U i => t x) B k S ∧
+      Degree S 1 (fun x : U i => g x))
+    (v : Fin (D+1) → α → ℝ) (hv : ∀ i, Degree {t} D (v i)) :
+    ∃ c : Fin (D+1) × Fin (D+1) → ℝ, c ≠ 0 ∧
+      ∀ x : α, ∑ ij, c ij * (v ij.1 x * g x ^ (ij.2:ℕ)) = 0 := by
+  exact graph_basis_cover (R := 3^s) hB (by rw [hD, mul_pow, mul_assoc]) U hcov hcard hc v hv
 
 /-- A global polynomial relation for a circuit on each of at most 3^s sets. -/
 theorem graph_paths (hB : 2 ≤ B) (hD : D = 2 * (3 * B^2)^s)

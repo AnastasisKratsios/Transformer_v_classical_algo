@@ -108,7 +108,7 @@ theorem cancellation {D : ℕ} (hD : 1 ≤ D) (w : Fin (D+1) → ℝ)
   rw [h,abs_zero,mul_zero] at hB
   exact (not_le.mpr hA) hB
 
-theorem log_close {f g : ℝ} (hf : 0 < f) (h : |g / f - 1| ≤ 1/20) :
+theorem log_close {f g : ℝ} (hf : 0 < f) (h : |g / f - 1| ≤ 1/2) :
     0 < g ∧ |log g - log f| ≤ 1 := by
   obtain ⟨hl,hu⟩ := abs_le.mp h
   have hl' : 1/2 ≤ g/f := by linarith
@@ -178,7 +178,7 @@ theorem sample_bound {D N : ℕ} (hd : 1 ≤ D)
     (diam : ∀ i j, |x i - x j| ≤ 1)
     (p : Fin (D+1) → ℝ[X]) (hp : p ≠ 0) (hdeg : ∀ j, (p j).natDegree ≤ D)
     (he : ∀ i, ∑ j, (p j).eval (x i) * g i ^ (j:ℕ) = 0)
-    (hf : ∀ i, 0 < f i) (hrel : ∀ i, |g i / f i - 1| ≤ 1/20) :
+    (hf : ∀ i, 0 < f i) (hrel : ∀ i, |g i / f i - 1| ≤ 1/2) :
     ∃ i j, i ≠ j ∧ |log (f i) - log (f j)| ≤ 2 + log D + 2*D*log (1+2*(N:ℝ)) := by
   classical
   have hn' : 0 < (N:ℝ) := by positivity
@@ -241,7 +241,7 @@ theorem sample_bound {D N : ℕ} (hd : 1 ≤ D)
 /-- The explicit bound is at most 120 D³ log(2D). -/
 theorem variation {D : ℕ} (hd : 1 ≤ D)
     (f g : Set.Icc (0:ℝ) 1 → ℝ) (H : ℝ)
-    (hf : ∀ t, 0 < f t) (hrel : ∀ t, |g t / f t - 1| ≤ 1/20)
+    (hf : ∀ t, 0 < f t) (hrel : ∀ t, |g t / f t - 1| ≤ 1/2)
     (hsec : ∀ t u, H * |t.val-u.val| ≤ |log (f t) - log (f u)|)
     (p : Fin (D+1) → ℝ[X]) (hp : p ≠ 0) (hdeg : ∀ j, (p j).natDegree ≤ D)
     (he : ∀ t, ∑ j, (p j).eval t.val * g t ^ (j:ℕ) = 0) :
