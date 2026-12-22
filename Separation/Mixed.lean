@@ -1,5 +1,4 @@
-import Separation.Bounds
-import Separation.Posterior
+import Separation.Graph
 
 /-!
 Free Boolean computation with charged real gates. An arbitrary Boolean wire may
@@ -134,61 +133,5 @@ theorem Computes.graph (hB : 2 ≤ B) (h : Computes t B κ s g)
     exact ht (fun x : U a => x.val) a (fun x => x.property)
   · rw [hd,mul_pow,pow_succ 2 (κ*s),pow_mul]
     ring
-
-/-- The path cover relaxes a charged tree. Even s ternary tests AND s
-real instructions per path are allowed here. -/
-def Paths (t : α → ℝ) (B κ s : ℕ) (g : α → ℝ) : Prop :=
-  ∃ U : Fin (3^s) → Set α, (∀ x, ∃ i, x ∈ U i) ∧
-    ∀ i, Computes (fun x : U i => t x) B κ s (fun x : U i => g x)
-
-theorem Computes.paths (h : Computes t B κ s g) : Paths t B κ s g := by
-  obtain ⟨S,hc,b,hg⟩ := h
-  refine ⟨fun _ => Set.univ,fun _ => ⟨⟨0,by positivity⟩,Set.mem_univ _⟩,?_⟩
-  intro idx
-  change Computes (fun x : ↥(Set.univ : Set α) => t x) B κ s (fun x => g x)
-  clear idx
-  let φ : ↥(Set.univ : Set α) → α := Subtype.val
-  have hh : Trace (t ∘ φ) B κ s ((fun u => u ∘ φ) '' S) := by
-    clear hg
-    induction hc with
-    | input => rw [Set.image_singleton]; exact .input
-    | skip _ ih => exact ih.skip
-    | @step _ _ _ d _ hd ih =>
-      rw [Set.image_insert_eq]
-      refine .step (fun i => d i ∘ φ) ih (hd.compose φ ?_)
-      intro u hu
-      rcases hu with hu | ⟨i,rfl⟩
-      · exact .wire (Or.inl ⟨u,hu,rfl⟩)
-      · exact .wire (Or.inr ⟨i,rfl⟩)
-  refine ⟨_,hh,b ∘ φ,hg.compose φ ?_⟩
-  intro u hu
-  rcases Set.mem_insert_iff.mp hu with rfl | hu
-  · exact .wire (Set.mem_insert _ _)
-  · exact .wire (Set.mem_insert_of_mem _ ⟨u,hu,rfl⟩)
-
-/-- A uniform path budget for reuse of the original one-variable estimates. -/
-def budget (κ s : ℕ) := (κ+1)*s+1
-
-theorem Paths.reduce (h : Paths t B κ s g) :
-    Power.Computes t B (budget κ s) g := by
-  obtain ⟨U,hcov,hc⟩ := h
-  choose tag ht using fun i => (hc i).freeze
-  let I := Fin (3^s) × Label κ s
-  let V (a : I) : Set α := {x | ∃ hx : x ∈ U a.1, tag a.1 ⟨x,hx⟩ = a.2}
-  have hcard : Fintype.card I ≤ 3^(budget κ s) := by
-    rw [Fintype.card_prod, Fintype.card_fin, label_card, budget, Nat.add_mul, Nat.one_mul,
-      show κ*s+s+1 = s+(κ*s+1) by omega, pow_add 3 s]
-    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide : 2 ≤ 3) _)
-  let e := Fintype.equivFin I
-  refine Or.inr ⟨_,hcard,fun i => V (e.symm i),?_,?_⟩
-  · intro x
-    obtain ⟨i,hi⟩ := hcov x
-    let a : I := (i,tag i ⟨x,hi⟩)
-    exact ⟨e a,by change x ∈ V (e.symm (e a)); rw [e.symm_apply_apply]; exact ⟨hi,rfl⟩⟩
-  · intro i
-    let a := e.symm i
-    let φ : V a → U a.1 := fun x => ⟨x.val,x.property.choose⟩
-    obtain ⟨r,hr,T,hT,hg⟩ := ht a.1 φ a.2 (fun x => x.property.choose_spec)
-    exact ⟨r,by unfold budget; rw [Nat.add_mul,Nat.one_mul]; omega,T,hT,hg⟩
 
 end Separation.Mixed

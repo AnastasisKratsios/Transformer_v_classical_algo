@@ -1,5 +1,4 @@
-import Separation.Decompile
-import Separation.Grid
+import Separation.Mixed
 
 /-! Binary row-stochastic lifting. Input vertices are distinct even when their
 labels refer to the same coordinate. Work is the number of nonzeros plus the
@@ -79,34 +78,5 @@ theorem forget {S} (hl : 0 < l)
 theorem Scalar.paid (h : Scalar t π B κ s g) : Computes t B κ s g := by
   obtain ⟨hl,S,hc,b,hg⟩ := h
   exact ⟨S,forget hl hc,b,hg⟩
-
-theorem Scalar.total (h : Scalar t π B κ s g) : Paths t B κ (cost π s) g := by
-  obtain ⟨S,hc,b,hg⟩ := h.paid
-  rw [cost_eq,add_comm]
-  have hh (j : ℕ) : Trace t B κ (s+j) S := by
-    induction j with
-    | zero => exact hc
-    | succ _ ih => exact ih.skip
-  exact Computes.paths ⟨S,hh l,b,hg⟩
-
-/-- Any deterministic readout through a lift of the Boolean observations. -/
-def Factors (π : Lift n l) (f : (Fin n → Bool) → ℝ) : Prop :=
-  ∀ x y, (∀ i, x (π i) = y (π i)) → f x = f y
-
-theorem mean_surjective {π : Lift n l} (h : Factors π Grid.mean) :
-    Function.Surjective π := by
-  intro j
-  by_contra hmiss
-  let e : Fin n → Bool := fun i => decide (j = i)
-  have he := h e (fun _ => false) (fun i => by
-    have hne : j ≠ π i := fun he => hmiss ⟨i,he.symm⟩
-    simp [e,hne])
-  have hw : Grid.weight e = 1 := by simp [Grid.weight,Grid.bit,e]
-  have hn : 0 < n := Nat.zero_lt_of_lt j.isLt
-  simp [Grid.mean,hw,show Grid.weight (fun _ : Fin n => false) = 0 from
-    by simp [Grid.weight,Grid.bit], (show (n:ℝ) ≠ 0 from by positivity)] at he
-
-theorem mean_wiring {π : Lift n l} (h : Factors π Grid.mean) : n ≤ l := by
-  simpa using Fintype.card_le_of_surjective π (mean_surjective h)
 
 end Separation.Channel

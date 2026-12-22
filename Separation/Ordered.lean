@@ -52,16 +52,4 @@ theorem power_wired (n : ℕ) (hn : 1 ≤ n) :
   ext p
   simp [sub_eq_add_neg]
 
-theorem decompile_wired {η : ℝ} {n : ℕ} (hη : 0 < η) (hn : 2 ≤ n) :
-    ∃ s T, Program s T ∧ cost (id : Lift 1 1) s ≤ 7 + 4*Nat.log 2 n ∧
-      ∃ g ∈ T, (∀ p ∈ Set.Icc (0:ℝ) (1 / (4 * √(n:ℝ))),
-        |g p / Head.block η (Head.powerWeights η n) p - 1| ≤ 1/20) ∧
-      (∀ p ∈ Set.Icc (0:ℝ) (1/2), |g p / Stack.network η n p - 1| ≤ 1/20) := by
-  obtain ⟨s,T,h,hc,hf⟩ := power_wired n (by omega)
-  refine ⟨s+2,_,(h.constant (399/400) hf).mul hf,?_,_,List.mem_cons_self,?_,?_⟩
-  · rw [cost_eq] at hc ⊢
-    omega
-  · exact fun p hp => scaled_power ((Head.two_token_power η hη n hn).2.2.1 p hp)
-  · exact fun p hp => scaled_power ((Stack.one_token_stack hη hn).1 p hp.1 hp.2)
-
 end Separation.Ordered

@@ -1,4 +1,4 @@
-import Separation.MixedMean
+import Separation.Channel
 
 /-!
 Ordered lists of vertices, represented by their values on an arbitrary domain.
@@ -112,54 +112,5 @@ theorem Run.scalar {π : Lift 1 l} {t g : α → ℝ}
   rcases hc g hout with hg|⟨b,rfl⟩
   · exact ⟨fun _ => false,.wire (Set.mem_insert_of_mem _ hg)⟩
   · exact ⟨b,.wire (Set.mem_insert _ _)⟩
-
-open MixedMean
-def raw {n : ℕ} (a : In n) (i : Fin n) : ℝ := wire (fun y => y i) a
-
-theorem Run.registers {T : Values (In d)} (h : Run raw π B κ s T) :
-    ∃ S, Registers d κ s S ∧ Covered S T := by
-  induction h with
-  | input =>
-    refine ⟨_,.start,?_⟩
-    intro u hu
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hu
-    exact Or.inr ⟨fun a => a (π i),rfl⟩
-  | test p f _ ih =>
-    obtain ⟨S,hs,hc⟩ := ih
-    refine ⟨S,hs,?_⟩
-    intro u hu
-    rcases List.mem_cons.mp hu with rfl|hu
-    · exact Or.inr ⟨_,rfl⟩
-    · exact hc _ hu
-  | paid p f _ hk _ ih =>
-    obtain ⟨S,hs,hc⟩ := ih
-    obtain ⟨b,hb⟩ := bits p hc hk
-    refine ⟨_,Registers.step (z:=f ∘ p.args) b hs ?_,?_⟩
-    · intro a c hw he
-      apply congrArg f
-      funext i
-      change p.val i a = p.val i c
-      rcases hb i with hu|hu
-      · exact hw _ hu
-      · rw [hu]
-        simp [wire,he]
-    · intro u hu
-      rcases List.mem_cons.mp hu with rfl|hu
-      · exact Or.inl (Set.mem_insert _ _)
-      · exact (hc _ hu).imp_left (Set.mem_insert_of_mem _)
-
-theorem Run.mean_lower {q : ℕ} {π : Lift (2^q) l} {T : Values (In (2^q))}
-    (h : Run raw π B κ s T) (hout : Grid.mean ∈ T) :
-    2^q ≤ l ∧ q ≤ κ*s ∧ 2^q + s ≤ cost π s := by
-  apply MixedMean.lower
-  · intro a b he
-    exact h.factors a b (fun i => by simp [raw,wire,he]) _ hout
-  obtain ⟨S,hs,hc⟩ := h.registers
-  refine ⟨S,hs,?_⟩
-  rcases hc _ hout with hg|⟨b,hb⟩
-  · exact ⟨fun _ => false,fun _ _ he _ => he _ hg⟩
-  · refine ⟨b,fun a c _ he => ?_⟩
-    rw [hb]
-    simp [wire,he]
 
 end Separation.Dag
