@@ -1,2 +1,1 @@
-import Separation.Comparison
-import Separation.Trace
+import Separation.Joint

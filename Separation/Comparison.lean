@@ -42,58 +42,72 @@ theorem bounds (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η) (h : Between B κ �
 
 def optimum (M : ℕ → ℕ → Set ℕ) (L : ℕ) : ℝ := (sInf (M L (index L)) : ℕ)
 
+/-- The token count is independent of the depth. The lower bound uses just
+one coordinate. The upper construction pays for each of the H coordinates. -/
+theorem token_bounds (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η) (h : Between B κ η M)
+    (hL : 9 ≤ L) (hH : 0 < H) :
+    let r := sInf (M H (index L))
+    r ∈ M H (index L) ∧ coefficient B κ * 2^L ≤ (r : ℝ) ∧
+      r ≤ H * (7 + 3 * 2^(L-2)) ∧ r ≤ H * 2^L := by
+  obtain ⟨hr,_,hu⟩ := bounds hb hk hη h hH (index_ge_two L)
+  have hz := (h H _ hH (index_ge_two L)).2 hr
+  obtain ⟨l,hl,ρ,s,W,g,run,he,hout,err⟩ := hz
+  have hs : s ≤ sInf (M H (index L)) := by rw [← he,Channel.cost_eq]; omega
+  have hlo := parallel_lower hb hη hL hH hl run hout err
+  have hq : Nat.log 2 (index L) = 2^(L-2) := by
+    unfold index
+    rw [Nat.log_pow (by decide : 1 < 2)]
+  rw [hq] at hu
+  have heq : (2:ℕ)^L = 2^(L-2)*4 := by
+    conv => lhs; rw [show L = (L-2)+2 by omega, pow_add]
+    rfl
+  have hpow := Nat.pow_le_pow_right (n:=2) (by decide) (show 7 ≤ L-2 by omega)
+  exact ⟨hr,hlo.trans (Nat.cast_le.mpr hs),hu,hu.trans (Nat.mul_le_mul_left H (by omega))⟩
+
 theorem calibrated (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η) (h : Between B κ η M)
     (hL : 9 ≤ L) :
-    coefficient B κ * 2^L ≤ optimum M L ∧ optimum M L ≤ 2 * (L:ℝ) * 2^L := by
-  have hp : 0 < L := by omega
-  obtain ⟨hr,_,hu⟩ := bounds hb hk hη h hp (index_ge_two L)
-  have hs := Nat.sInf_le ((h L _ hp (index_ge_two L)).2 hr)
-  constructor
-  · exact (cost_bounds hb hk hη hL).1.trans (Nat.cast_le.mpr hs)
-  · have hq : 7 + 3 * Nat.log 2 (index L) ≤ 2 * 2^L := by
-      unfold index
-      rw [Nat.log_pow (by decide : 1 < 2)]
-      have heq : (2:ℕ)^L = 2^(L-2)*4 := by
-        conv => lhs; rw [show L = (L-2)+2 by omega, pow_add]
-        rfl
-      have := Nat.pow_le_pow_right (n:=2) (by decide) (show 7 ≤ L-2 by omega)
-      omega
-    have hupper : sInf (M L (index L)) ≤ 2 * L * 2^L :=
-      hu.trans ((Nat.mul_le_mul_left L hq).trans (by ring_nf; exact le_rfl))
-    unfold optimum
-    exact_mod_cast hupper
+    coefficient B κ * 2^L ≤ optimum M L ∧ optimum M L ≤ (L:ℝ) * 2^L := by
+  obtain ⟨_,lo,_,hi⟩ := token_bounds hb hk hη h hL (by omega : 0 < L)
+  refine ⟨lo,?_⟩
+  unfold optimum
+  exact_mod_cast hi
+
+private theorem calibrated_one (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η)
+    (h : Between B κ η M) (hL : 9 ≤ L) :
+    coefficient B κ * 2^L ≤ optimum M L ∧ optimum M L ≤ 1 * (L:ℝ) * 2^L := by
+  simpa only [one_mul] using calibrated hb hk hη h hL
 
 theorem ratio (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η) (h : Between B κ η M)
     (hL : 9 ≤ L) :
     log 2 / (2688 * log ((2:ℝ)^κ * (B:ℝ)^2)) * 2^L / (L:ℝ)^2 ≤
       optimum M L / denominator η L ∧
-    optimum M L / denominator η L ≤ 2 * (2:ℝ)^L / L := by
+    optimum M L / denominator η L ≤ (2:ℝ)^L / L := by
   have hh := Growth.ratio_bounds (g:=optimum M) (w:=denominator η)
-    (by omega : 0 < L) (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 2)
+    (by omega : 0 < L) (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 1)
     (by norm_num : (0:ℝ)<1) (by norm_num : (0:ℝ)<84)
-    (calibrated hb hk hη h hL) (denominator_bounds hη hL)
+    (calibrated_one hb hk hη h hL) (denominator_bounds hη hL)
   have he : coefficient B κ / 84 = log 2 / (2688 * log ((2:ℝ)^κ * (B:ℝ)^2)) := by
     unfold coefficient
     rw [div_div]
     congr 1
     ring
-  simpa only [he,div_one,pow_one] using hh
+  simpa only [he,div_one,pow_one,one_mul] using hh
 
 theorem rate (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η) (h : Between B κ η M) :
     Tendsto (fun L => log (optimum M L / denominator η L) / log 2 / L)
       atTop (𝓝 1) :=
-  Growth.log_ratio_tendsto (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 2)
+  Growth.log_ratio_tendsto (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 1)
     (by norm_num : (0:ℝ)<1) (by norm_num : (0:ℝ)<84)
-    ((eventually_ge_atTop 9).mono fun _ hL => calibrated hb hk hη h hL)
+    ((eventually_ge_atTop 9).mono fun _ hL => calibrated_one hb hk hη h hL)
     ((eventually_ge_atTop 9).mono fun _ hL => denominator_bounds hη hL)
 
 theorem exponential_separation (hb : 2 ≤ B) (hk : 2 ≤ κ) (hη : 0 < η)
     (h : Between B κ η M) :
     ∀ᶠ L : ℕ in atTop, 2^(L/2) ≤ optimum M L / denominator η L ∧
       optimum M L / denominator η L ≤ 2^(2*L) :=
-  Growth.exponential_bounds (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 2)
+  Growth.exponential_bounds (coefficient_pos hb κ) (by norm_num : (0:ℝ) < 1)
     (by norm_num : (0:ℝ)<1) (by norm_num : (0:ℝ)<84)
-    ((eventually_ge_atTop 9).mono fun _ hL => calibrated hb hk hη h hL)
+    ((eventually_ge_atTop 9).mono fun _ hL => calibrated_one hb hk hη h hL)
     ((eventually_ge_atTop 9).mono fun _ hL => denominator_bounds hη hL)
 
 theorem connected_separation (hη : 0 < η) :

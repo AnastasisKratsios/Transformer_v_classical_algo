@@ -1,6 +1,25 @@
-# Section 3 · Lean 4 verification
+# Exponential separation in depth and parameter count
 
 The project checks the four supporting results on the interval [0, 1/2], the connected multi-output construction, and the exponential comparison. It uses exact real arithmetic. The core algebra, variation, and network proofs are retained or adapted from the author’s Free_Boolean_Lean project. The specialization, graph construction, work accounting, and comparison extend them.
+
+## Bounds in the abstract
+
+Fix the gate bounds and $\eta>0$. For $L\ge 9$ take $n=2^{2^{L-2}}$, $H=L$, and let $G_L$ denote the minimum cost for uniform coordinatewise relative error $1/20$ in any model satisfying `Comparison.Between`. Here $A=2^\kappa B^2$ and $c=\log(2)/(32\log A)>0$.
+
+$$
+P_L=20L-11,\qquad W_L=L(84L-29),\qquad c2^L\le G_L\le L2^L.
+$$
+
+The work equality uses the specified sparse scalar schedule. In particular, for $D_L\in\{P_L,W_L\}$,
+
+$$
+L-2\log_2 L+\log_2(c/84)
+\le \log_2(G_L/D_L)\le L,\qquad
+\lim_{L\to\infty}\frac{\log_2(G_L/D_L)}{L}=1,\qquad
+\lim_{L\to\infty}\frac{\log_2(G_L/D_L)}{P_L}=\frac1{20}.
+$$
+
+The proof permits either denominator at each depth. The normalized work ratio $(G_L/W_L)/2^L$ tends to zero. The finite upper bound for $G_L/W_L$ is $2^L/L$. For one token, the minimum cost is between $c2^{P_L/20}$ and $2\cdot2^{P_L/20}$ and the work lies between $4P_L$ and $5P_L$.
 
 ## Reproduce
 
@@ -29,6 +48,11 @@ Every declaration below has the prefix `Separation.`.
 | Sparse evaluation, operation lists and work | `Stack.sparseNetwork_eq`, `Stack.measured_work`, `Stack.work_exact` |
 | Connected upper circuit with H sources and H sinks | `Layout.Arithmetic.order`, `Layout.connected_upper`, `Layout.witnessed_subset` |
 | Two-sided ratio, asymptotic rate and exponential bounds | `Comparison.ratio`, `Comparison.rate`, `Comparison.exponential_separation` |
+| Arbitrary token count and calibrated circuit bounds | `Comparison.token_bounds`, `Comparison.calibrated` |
+| Parameter scale, exact schedule and one-token cost | `Comparison.parameter_scale`, `Comparison.schedule_bounds`, `Comparison.abstract_bounds`, `Comparison.one_token_bounds` |
+| Cost and ratio rates per coefficient | `Comparison.cost_parameter_rate`, `Comparison.parameter_rate` |
+| Two gain bounds and logarithmic limits | `Comparison.size_gain_bounds`, `Comparison.size_gain_rate`, `Comparison.work_gain_rate`, `Comparison.work_gain_div_pow` |
+| Abstract with either denominator at each depth | `Comparison.gain_log_bounds`, `Comparison.joint_gain_rate`, `Comparison.joint_gain_parameter_rate` |
 | Explicit endpoint models | `Overview.exponential_separation`, `Comparison.connected_separation` |
 
 ## What the formalization models
@@ -44,6 +68,6 @@ The proofs use two explicit classes of attainable costs.
 * `Overview.costs` is the relaxation used for the lower bound. A run contains a list of input and gate values, ordered injections of parent positions, compatible domains, arbitrary free Boolean tests, and paid gates subject to the algebraic or selection conditions in `Graph.Gate`. The relaxation permits arbitrary output positions and disconnected graphs. Weak connectivity and output pruning are unnecessary for the lower bound. Restriction to the diagonal and the first output preserves the paid-gate bound even when that output is Boolean.
 * `Layout.witnessed` supplies connected upper circuits. A binary sum or product has two distinct parent positions, and squaring uses a paid copy. A free predicate reads every core vertex and returns false. A unary constant on this bit supplies 399/400. Each final product reads this shared coefficient and its own unscaled power. Lean verifies acyclicity, weak connectivity, the source and sink descriptions, the error, and cost at most H(7 + 3 floor(log₂ n)). It also proves inclusion of these circuits in the relaxed model.
 
-`Comparison.Between` requires the chosen attainable-cost sets to include the connected witnesses and to be contained in the relaxation. For each such model, Lean proves attainment of the minimum and the explicit cost inequalities. With H = L, n = 2^(2^(L−2)), and L ≥ 9, the bounds on the quotient use the coefficient log(2)/(2688 log(A)), where A = 2^κ B². Lean proves that the normalized base-two logarithm of the quotient tends to one. Both endpoint models are verified instances of the inclusion hypotheses.
+`Comparison.Between` requires the chosen attainable-cost sets to include the connected witnesses and to be contained in the relaxation. For each such model, Lean proves attainment of the minimum and the explicit cost inequalities. With H = L, n = 2^(2^(L−2)), and L ≥ 9, the bounds on the quotient use the coefficient log(2)/(2688 log(A)), where A = 2^κ B². Lean proves that the normalized base-two logarithm of the quotient tends to one. Both endpoint models are verified instances of the inclusion hypotheses. The general comparison uses the connected upper construction with three gates per binary digit. The preliminary unrestricted construction in `Result.lean` uses a looser bound.
 
 The interpretation of the manuscript’s dictionary as an intermediate model is a mathematical argument in the paper. There is no separate parser or end-to-end identification theorem for every syntactic convention in the LaTeX definitions. In the lower-bound direction the paper orders each finite DAG, keeps the active parent of a projection, and represents its operations by the proved gate rules with B = max(2,k,2r⋆), κ = max(k,3). In the upper-bound direction the connected construction uses only the permitted gates. Lean checks the explicit graph and gate properties used in those arguments. It does not certify the prose, bibliography, numerical experiments, or the equivalence of arbitrary implementations of a Transformer.
