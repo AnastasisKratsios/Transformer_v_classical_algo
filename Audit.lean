@@ -102,3 +102,23 @@ run_cmd do
 #print axioms Separation.Comparison.gain_log_bounds
 #print axioms Separation.Comparison.joint_gain_rate
 #print axioms Separation.Comparison.joint_gain_parameter_rate
+
+#print axioms Separation.DirectSum.binary_degree_budget
+#print axioms Separation.DirectSum.feature_suppression
+#print axioms Separation.DirectSum.direct_sum_from_dimension
+#print axioms Separation.DirectSum.uniform_direct_sum
+#print axioms Separation.DirectSum.finite_mean_work
+#print axioms Separation.DirectSum.depth14_work
+#print axioms Separation.DirectSum.depth14_pass
+#print axioms Separation.FloorRestriction.stack_cube
+#print axioms Separation.FloorRestriction.stack_paid_lower
+#print axioms Separation.FloorRestriction.total_lower
+#print axioms Separation.FloorRestriction.conditional_floor_lower
+#print axioms Separation.Comparison.sharp_token_bounds
+#print axioms Separation.Comparison.sharp_ratios
+#print axioms Separation.ProbabilityFloor.uniform_floor
+#print axioms Separation.ProbabilityFloor.horner_denominator_pos
+#print axioms Separation.ProbabilityFloor.audit64_cost
+#print axioms Separation.ProbabilityFloor.audit64_original
+#print axioms Separation.UpperCost.budget_bound
+#print axioms Separation.UpperCost.uniform_cost

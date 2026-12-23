@@ -1,8 +1,24 @@
-# Exponential separation in depth and parameter count
+# Direct sums and probability floors for Transformer decompilation
+
+## Formal scope of this revision
+
+The five new Lean 4.24.0 modules below extend the previous formalization. The paper contains full mathematical proofs of Theorems 3.1 and 3.2. Their Lean formalization is partial. Inspect the hypotheses on each theorem before citing the formalization. The compiler and transitive axiom audit for these sources are recorded in `verification/audit.txt`. The full import graph contains 32 project modules. No `sorry`, project-specific axioms or native decision axioms are used.
+
+| Module in Separation/ | Checked statements |
+| --- | --- |
+| DirectSum.lean | Binary sign/routing count, feature suppression, tensor energy, orthogonal projection argument, binomial estimate, conditional finite-grid pass and work bounds, finite moment inequality and the integer checks at depth 14. See `uniform_direct_sum`, `finite_mean_work`, `depth14_work` and `depth14_pass`. |
+| FloorRestriction.lean | Rescaled domain and log-decay estimates, factor-four transfer, a scalar logarithmic lower bound, and at least H lifted inputs and H positive-cost gates in the original relaxed model. See `stack_cube`, `stack_paid_lower` and `total_lower`. |
+| ProbabilityFloor.lean | Uniform approximation of both scalar targets, positivity of all relevant denominators, and the explicit formula with at most 25 units per coordinate at the smallest positive binary64 floor. See `uniform_floor`, `audit64_cost` and `audit64_original`. |
+| UpperCost.lean | Two arithmetic branches and the uniform budget of at most 69 H log(2 + min(n,log(1/τ))) with the zero-floor endpoint handled separately. See `uniform_cost`. |
+| SharpRates.lean | `Comparison.sharp_ratios` derives the two different ratios using the actual parameter count and scalar schedule, conditional on `FullGrid`. `FloorRestriction.conditional_floor_lower` combines the unconditional H bound with `GridBound` for the full floor rate. |
+
+The circuit-to-evaluation-space construction in Lemma A.5, the full construction of interpolation features in Lemma A.6 and the passage from grids to continuous uniform inputs are proved in the paper. Their consequences enter the Lean argument as explicit hypotheses. An orthonormal spanning family in the rank estimate is supplied as data. The upper budgets use the stated operation counts and the 25-operation formula has its own typed syntax. A translation from those formulas to the earlier DAG representation is outside the Lean development.
+
+## Earlier unconditional comparison
 
 The project checks the four supporting results on the interval [0, 1/2], the connected multi-output construction, and the exponential comparison. It uses exact real arithmetic. The core algebra, variation, and network proofs are retained or adapted from the author’s Free_Boolean_Lean project. The specialization, graph construction, work accounting, and comparison extend them.
 
-## Bounds in the abstract
+### Original finite inequalities
 
 Fix the gate bounds and $\eta>0$. For $L\ge 9$ take $n=2^{2^{L-2}}$, $H=L$, and let $G_L$ denote the minimum cost for uniform coordinatewise relative error $1/20$ in any model satisfying `Comparison.Between`. Here $A=2^\kappa B^2$ and $c=\log(2)/(32\log A)>0$.
 
@@ -33,7 +49,7 @@ This fetches Mathlib dependencies as needed. Run `bash verify.sh` to repeat the 
 
 `Audit.lean` traverses every imported project declaration of theorem, definition or opaque kind, including private and generated declarations. It rejects any project axiom and any transitive axiom outside `propext`, `Classical.choice`, and `Quot.sound`. It also prints individual axiom reports for the main results. The count reported by the audit includes compiler-generated declarations.
 
-## Theorem map
+## Earlier theorem map
 
 Every declaration below has the prefix `Separation.`.
 
