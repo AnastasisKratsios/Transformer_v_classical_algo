@@ -1,4 +1,4 @@
-# Direct sums and probability floors for Transformer decompilation
+# Is Algorithmic Transformer Interpretability Even Possible?
 
 ## Formal scope of this revision
 
